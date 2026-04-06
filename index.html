@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zia AI - Pocket Option Expert</title>
+    <style>
+        body, html { margin: 0; padding: 0; height: 100%; overflow-x: hidden; background: #001219; font-family: 'Segoe UI', sans-serif; color: white; }
+        .ocean { position: fixed; bottom: 0; width: 100%; height: 100%; z-index: -1; }
+        .wave { position: absolute; bottom: -50px; width: 200%; height: 300px; background: rgba(0, 150, 199, 0.1); border-radius: 40%; animation: move 15s infinite linear; }
+        @keyframes move { 0% { transform: translateX(0) rotate(0deg); } 100% { transform: translateX(-50%) rotate(360deg); } }
+        
+        /* Login Screen */
+        #login-screen { position: fixed; inset: 0; background: #000; z-index: 3000; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .login-box { background: rgba(255,255,255,0.05); padding: 30px; border-radius: 20px; border: 1px solid #94d2bd; text-align: center; width: 85%; }
+        input { width: 90%; padding: 12px; margin: 10px 0; border-radius: 10px; border: none; background: #111; color: #fff; border: 1px solid #333; }
+        
+        /* Main UI */
+        .app-container { display: none; padding: 20px; text-align: center; }
+        .orb { width: 140px; height: 140px; background: radial-gradient(circle, #e9d8a6, #005f73); border-radius: 50%; margin: 40px auto; box-shadow: 0 0 50px #94d2bd; cursor: pointer; }
+        .active-orb { animation: vibrate 0.2s infinite; border: 3px solid #fff; }
+        @keyframes vibrate { 0% { transform: scale(1.05); } 50% { transform: scale(1.1); } }
+
+        /* Buttons & Menu */
+        .grid-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+        .action-btn { background: rgba(148, 210, 189, 0.1); border: 1px solid #94d2bd; padding: 12px; border-radius: 15px; color: #94d2bd; font-size: 13px; cursor: pointer; }
+        .support-link { margin-top: 20px; display: inline-block; background: #ee9b00; color: #000; padding: 10px 20px; border-radius: 30px; font-weight: bold; text-decoration: none; }
+        
+        .chat-input-area { position: fixed; bottom: 20px; width: 100%; display: flex; justify-content: center; gap: 10px; }
+        .mic-btn { background: #e9d8a6; border: none; width: 50px; height: 50px; border-radius: 50%; font-size: 20px; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h2 style="color: #e9d8a6;">Zia AI Login</h2>
+            <input type="text" id="userid" placeholder="User ID">
+            <input type="password" id="pass" placeholder="Password">
+            <button onclick="login()" style="background:#94d2bd; padding:12px 40px; border:none; border-radius:20px; margin-top:10px;">SIGN IN</button>
+            <br><br>
+            <a href="https://sumanmandal3215-cpu.github.io/Ziaai/" target="_blank" class="support-link">START AI SUPPORT (BROWSER)</a>
+        </div>
+    </div>
+
+    <div class="app-container" id="main-app">
+        <div class="orb" id="orb" onclick="startListen()"></div>
+        <h3 id="status">Zia is Listening...</h3>
+
+        <div class="grid-menu">
+            <button class="action-btn" onclick=" ZiaResponse('profit')">Daily Profit Trick</button>
+            <button class="action-btn" onclick="ZiaResponse('withdraw')">Withdrawal Guide</button>
+            <button class="action-btn" onclick="ZiaResponse('deposit')">Deposit Method</button>
+            <button class="action-btn" onclick="ZiaResponse('market')">Market Set (20+)</button>
+        </div>
+    </div>
+
+    <div class="chat-input-area" id="input-ui" style="display:none;">
+        <button class="mic-btn" onclick="startListen()">🎤</button>
+        <input type="text" id="msg" style="width:60%;" placeholder="Ask Zia...">
+        <button class="mic-btn" onclick="textSend()">➤</button>
+    </div>
+
+    <div class="ocean"><div class="wave"></div></div>
+
+    <script>
+        const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+        recognition.lang = 'bn-BD'; // বাংলা সাপোর্ট
+
+        function login() {
+            if(document.getElementById('userid').value && document.getElementById('pass').value) {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-app').style.display = 'block';
+                document.getElementById('input-ui').style.display = 'flex';
+                speak("Welcome to Zia AI. I am ready for Pocket Option guide.");
+            }
+        }
+
+        function speak(text) {
+            window.speechSynthesis.cancel();
+            const speech = new SpeechSynthesisUtterance(text);
+            speech.lang = 'bn-BD'; // সমস্ত দেশের কান্ট্রিতে কথা বলার জন্য ব্রাউজার ল্যাংগুয়েজ অটো সেট হবে
+            speech.pitch = 1.2;
+            document.getElementById('orb').classList.add('active-orb');
+            speech.onend = () => document.getElementById('orb').classList.remove('active-orb');
+            window.speechSynthesis.speak(speech);
+        }
+
+        function startListen() {
+            recognition.start();
+            document.getElementById('status').innerText = "Zia is Listening...";
+        }
+
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            document.getElementById('msg').value = transcript;
+            textSend();
+        };
+
+        function ZiaResponse(type) {
+            if(type === 'profit') speak("আজকের প্রফিট ট্রিক হলো মার্কেট ট্রেন্ড ফলো করা এবং ৫ মিনিটের ক্যান্ডেলস্টিক চেক করা।");
+            if(type === 'withdraw') speak("উইথড্র করার জন্য আপনার পকেট অপশন ওয়ালেটে যান, পেমেন্ট মেথড সিলেক্ট করুন এবং রিকোয়েস্ট পাঠান। আমি আপনাকে প্রসেসটি সাহায্য করছি।");
+            if(type === 'deposit') speak("ডিপোজিট করতে ক্রিপ্টো বা বিন্যান্স পে ব্যবহার করুন, এটি সবচেয়ে দ্রুত কাজ করে।");
+            if(type === 'market') speak("আমি ২০টি ভিন্ন মার্কেটের সিগন্যাল সেট করে দিচ্ছি। ওটিসি এবং কারেন্সি পেয়ার এখন রেডি।");
+        }
+
+        async function textSend() {
+            const val = document.getElementById('msg').value;
+            if(!val) return;
+            // Voiceflow API লিঙ্ক এখানে কাজ করবে
+            speak("আপনার মেসেজ পেয়েছি, আমি চেক করে ভয়েস দিচ্ছি।");
+            document.getElementById('msg').value = "";
+        }
+    </script>
+</body>
+</html>
